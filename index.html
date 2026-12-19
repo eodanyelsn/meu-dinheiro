@@ -130,6 +130,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 #login{position:fixed;inset:0;z-index:40;background:#000 radial-gradient(60% 40% at 50% 30%,#ffffff12,#0000 70%);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 #login[hidden]{display:none}
 #login form{width:min(400px,100%);display:grid;gap:12px;text-align:center}
+#login form[hidden]{display:none}
 #login img{width:96px;height:96px;border-radius:22px;margin:0 auto 6px}
 #login h1{font-size:30px;font-weight:400}
 #login p{color:var(--mute);margin:0 0 6px}
@@ -142,12 +143,21 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
   <form id="lform" autocomplete="on">
     <img src="icon-192.png" alt="">
     <h1>Meu dinheiro do dia</h1>
-    <p id="lsub">Entre para ver seus gastos em qualquer aparelho.</p>
+    <p id="lsub">Use a mesma conta do StudyBy.</p>
     <input id="lemail" type="email" autocomplete="username" placeholder="Seu e-mail" required>
     <input id="lsenha" type="password" autocomplete="current-password" placeholder="Senha (mín. 6 caracteres)" minlength="6" required>
     <div class="err" id="lerr"></div>
     <button class="btn" type="submit" id="lgo">Entrar</button>
     <button class="lk" type="button" id="lmode">Primeira vez? Criar conta</button>
+    <button class="lk" type="button" id="lforgot">Esqueci a senha</button>
+  </form>
+  <form id="nform" hidden>
+    <img src="icon-192.png" alt="">
+    <h1>Senha nova</h1>
+    <p>Crie a senha nova da sua conta.</p>
+    <input id="nsenha" type="password" autocomplete="new-password" placeholder="Senha nova (mín. 6 caracteres)" minlength="6" required>
+    <div class="err" id="nerr"></div>
+    <button class="btn" type="submit">Salvar senha</button>
   </form>
 </div>
 
@@ -458,6 +468,7 @@ $('lform').addEventListener('submit',async e=>{
   const r=criar?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
   $('lgo').disabled=false;
   if(r.error){$('lerr').textContent=ERR[r.error.message]||r.error.message;return}
+  if(criar&&r.data.user&&Array.isArray(r.data.user.identities)&&r.data.user.identities.length===0){$('lmode').click();$('lerr').textContent='Esse e-mail já tem conta (é a mesma do StudyBy). Entre com a mesma senha — ou toque em "Esqueci a senha".';return}
   if(criar&&!r.data.session){$('lerr').style.color='var(--ok)';$('lerr').textContent='Conta criada! Confirme pelo link no seu e-mail e depois entre aqui.';$('lmode').click();return}
   $('lsenha').value='';
 });
@@ -465,10 +476,18 @@ function initAuth(){
   if(!sb){syncMsg('Salvo no aparelho');return}
   sb.auth.onAuthStateChange((ev,session)=>{
     const id=session?.user?.id||null;
-    if(id&&id!==me){me=id;meEmail=session.user.email||'';$('acct').textContent='Conectado como '+meEmail;showLogin(false);setTimeout(()=>{pull();checkPush()},0)}
+    if(ev==='PASSWORD_RECOVERY'){showLogin(true);$('lform').hidden=true;$('nform').hidden=false;$('nsenha').focus();}
+    if(id&&id!==me){me=id;meEmail=session.user.email||'';$('acct').textContent='Conectado como '+meEmail;if(ev!=='PASSWORD_RECOVERY')showLogin(false);setTimeout(()=>{pull();checkPush()},0)}
     else if(!id){me=null;showLogin(true)}
   });
 }
+$('lforgot').onclick=async()=>{
+  const email=$('lemail').value.trim();if(!email){$('lerr').textContent='Digite seu e-mail acima e toque de novo em "Esqueci a senha".';$('lemail').focus();return}
+  const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  $('lerr').style.color=r.error?'var(--bad)':'var(--ok)';$('lerr').textContent=r.error?(r.error.message):'Enviamos um link para o seu e-mail. Abra o link, crie a senha nova e depois entre aqui.';
+};
+$('nform').addEventListener('submit',async e=>{e.preventDefault();const p=$('nsenha').value;const r=await sb.auth.updateUser({password:p});
+  if(r.error){$('nerr').textContent=r.error.message;return}$('nform').hidden=true;$('lform').hidden=false;$('nsenha').value='';showLogin(false)});
 $('sair').onclick=async()=>{await sb?.auth.signOut();try{localStorage.removeItem(LK);localStorage.removeItem(QK)}catch{};location.reload()};
 
 /* ---------- notificações (Web Push) ---------- */
