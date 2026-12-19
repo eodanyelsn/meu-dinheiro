@@ -379,7 +379,7 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const uid8=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-const DEF={rendas:[{id:'r1',n:'Estágio',v:1800,rec:true}],inv:{v:200,freq:'mes',dia:5,feito:{}},fixos:[{id:'f1',n:'Celular',v:60},{id:'f2',n:'Streaming e apps',v:45},{id:'f3',n:'Treino',v:150}],pct:Object.fromEntries(CATS.map(c=>[c.k,c.p]))};
+const DEF={rendas:[{id:'r1',n:'Estágio',v:1800,rec:true}],inv:{v:200,freq:'mes',dia:5,feito:{}},notif:{manha:9,noite:21,tz:'America/Sao_Paulo'},fixos:[{id:'f1',n:'Celular',v:60},{id:'f2',n:'Streaming e apps',v:45},{id:'f3',n:'Treino',v:150}],pct:Object.fromEntries(CATS.map(c=>[c.k,c.p]))};
 let cfg=JSON.parse(JSON.stringify(DEF)), exps=[], sample=false, lastDel=null;
 const now=new Date();
 let vy=now.getFullYear(), vm=now.getMonth();
