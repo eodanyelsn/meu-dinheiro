@@ -206,7 +206,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
   <p class="sub" id="acct" style="color:var(--mute);margin:0 0 10px"></p>
   <div class="presets" style="margin:0"><button type="button" id="sair">Sair da conta</button></div>
   <h3 class="h3s">Outros ajustes</h3>
-  <div class="presets" style="margin-bottom:0"><button type="button" data-go="fixos">Fixos do começo do mês</button><button type="button" data-go="categorias">% de cada categoria</button></div>
+  <div class="presets" style="margin-bottom:0"><button type="button" data-go="fixos">Fixos do começo do mês</button><button type="button" data-go="categorias">Gastos por categoria</button></div>
  </div>
 </div>
 
@@ -247,7 +247,17 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 </div></section>
 
 <style>
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.cstack{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--card);gap:2px;margin:4px 0 22px}
+.cstack div{height:100%}
+.crow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px 12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px;color:var(--ink);font-weight:400;cursor:pointer}
+.crow:hover{background:#ffffff06}
+.crow>i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #fff5}
+.crow .nm{font-family:Sora;font-size:18px}
+.crow .val{font-family:Sora;font-size:20px;text-align:right}
+.crow .bar{grid-column:2/4;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.crow .bar div{height:100%}
+.crow .det{grid-column:2/4;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.crow .up{color:var(--bad)}.crow .dn{color:var(--ok)}
 .cat{background:linear-gradient(160deg,#101019,#07070b);border:1px solid var(--line);border-radius:18px;padding:18px}
 .cat h3{font-size:20px;display:flex;align-items:center;gap:8px}
 .cat h3 i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #fff5}
@@ -306,10 +316,15 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 </div></section>
 
 <section id="categorias" class="panel"><div class="wrap">
-  <h2>Por categoria</h2>
-  <p class="lead">Cada categoria tem seu teto do mês e segue a mesma regra: economizou hoje, os próximos dias ganham; passou, os próximos dias perdem.</p>
-  <p class="warn" id="pwarn" hidden></p>
-  <div class="cats" id="cats"></div>
+  <h2 id="ctitle">Para onde foi o dinheiro</h2>
+  <p class="lead" id="clead">Cada gasto que você anota entra na categoria escolhida. Aqui você vê quanto foi para cada uma no mês.</p>
+  <div class="ctop">
+    <div><b class="num" id="ctotal"></b><span id="ctotall">gastos no mês</span></div>
+    <div><b class="num" id="cmaior"></b><span id="cmaiorl">maior categoria</span></div>
+  </div>
+  <div class="cstack" id="cstack" role="img" aria-label="Divisão dos gastos do mês por categoria"></div>
+  <div id="cats"></div>
+  <p class="sample" style="color:var(--mute);margin-top:14px">Toque numa categoria para ver os gastos dela.</p>
 </div></section>
 
 <style>
@@ -591,18 +606,20 @@ function render(soft){
     const fl=[...r.fx].sort((a,b)=>(+a.dia||99)-(+b.dia||99));
     $('fxlist').innerHTML=fl.length?fl.map(f=>{const p=!!(f.pago&&f.pago[r.key]);return`<div class="fxr ${p?'paid':''}"><input class="cfg" data-f="${esc(f.id)}" data-k="n" value="${esc(f.n)}" aria-label="Nome"><input class="cfg num" data-f="${esc(f.id)}" data-k="v" inputmode="decimal" value="${esc(f.v)}" aria-label="Valor"><input class="cfg num dd" data-f="${esc(f.id)}" data-k="dia" inputmode="numeric" value="${esc(f.dia||'')}" placeholder="dia" aria-label="Dia de vencimento"><span class="tag">${f.rec===false?'só '+MES[vm].slice(0,3):'todo mês'}</span><label class="pg ${p?'on':''}"><input type="checkbox" data-pago="${esc(f.id)}" ${p?'checked':''}>${p?'Pago':'A pagar'}</label><button type="button" data-rm="${esc(f.id)}" aria-label="Remover ${esc(f.n)}">×</button></div>`}).join(''):'<p class="empty">Nada comprometido neste mês.</p>';
   }
-  // cats
-  const ps=CATS.reduce((a,c)=>a+(+cfg.pct[c.k]||0),0);
-  $('pwarn').hidden=Math.round(ps)===100;
-  $('pwarn').textContent=ps<100?`As categorias somam ${ps}% — ${100-ps}% do livre está sem categoria.`:`As categorias somam ${ps}% — passa do que você tem livre.`;
-  const keepPct=document.activeElement?.dataset?.pct;
-  $('cats').innerHTML=r.cat.map(c=>{const u=c.cap>0?Math.min(100,c.spent/c.cap*100):0;return`<div class="cat"><h3><i style="background:${c.c}"></i>${c.n}</h3>
-   <p class="td num ${c.today<0?'neg':''}">${brl(r.past?c.cap-c.spent:c.today)}</p>
-   <div class="sub">${r.past?'sobrou no mês':c.today<0?'passou do teto de hoje':'pode gastar hoje'} · teto do dia ${brl(c.allow)}</div>
-   <div class="meter"><div style="width:${u}%;background:${c.spent>c.cap?'#ff2d2d':c.spent>c.cap*.85?'#fff':'#00e676'}"></div></div>
-   <div class="sub num">${brl0(c.spent)} de ${brl0(c.cap)} no mês</div>
-   <label class="pct" style="margin-top:8px"><input class="cfg num" data-pct="${c.k}" inputmode="decimal" value="${keepPct===c.k?document.activeElement.value:cfg.pct[c.k]}" aria-label="Porcentagem de ${c.n}">% do livre</label></div>`}).join('');
-  if(keepPct){const el=document.querySelector(`[data-pct="${keepPct}"]`);if(el){el.focus();el.setSelectionRange?.(el.value.length,el.value.length)}}
+  // cats: quanto foi para cada categoria no mês
+  {const pm=vm?vm-1:11,py=vm?vy:vy-1,pk=py+'-'+pad(pm+1);
+  const prev={};CATS.forEach(c=>prev[c.k]=0);exps.forEach(e=>{if(e.d&&e.d.startsWith(pk)&&prev[e.cat]!==undefined)prev[e.cat]+=+e.v});
+  const cnt={};CATS.forEach(c=>cnt[c.k]=0);r.list.forEach(e=>{if(cnt[e.cat]!==undefined)cnt[e.cat]++});
+  const tot=r.total||0,rows=r.cat.map(c=>({...c,prev:prev[c.k],n2:cnt[c.k]})).sort((a,b)=>b.spent-a.spent),mx=Math.max(1,...rows.map(c=>c.spent));
+  $('ctitle').textContent=`Para onde foi o dinheiro em ${MES[vm]}`;
+  $('ctotal').textContent=brl0(tot);$('ctotall').textContent=`gastos em ${MES[vm]} (${r.list.length} ${r.list.length===1?'gasto':'gastos'})`;
+  $('cmaior').textContent=tot?rows[0].n:'—';$('cmaiorl').textContent=tot?`maior categoria · ${Math.round(rows[0].spent/tot*100)}% do total`:'maior categoria';
+  $('cstack').innerHTML=tot?rows.filter(c=>c.spent>0).map(c=>`<div style="width:${c.spent/tot*100}%;background:${c.c}" title="${c.n}"></div>`).join(''):'';
+  $('cats').innerHTML=rows.map(c=>{const d=c.spent-c.prev,pct=tot?Math.round(c.spent/tot*100):0;
+    const cmp=c.prev?(d===0?'igual ao mês passado':`<span class="${d>0?'up':'dn'}">${d>0?'+':'−'}${brl(Math.abs(d))}</span> vs ${MES[pm]}`):'';
+    return`<button type="button" class="crow" data-cat="${c.k}"><i style="background:${c.c}"></i><span class="nm">${c.n}</span><span class="val num">${brl(c.spent)}</span>
+    <span class="bar"><div style="width:${c.spent/mx*100}%;background:${c.c}"></div></span>
+    <span class="det"><span>${pct}% do total · ${c.n2} ${c.n2===1?'gasto':'gastos'}</span><span>${cmp}</span></span></button>`}).join('');}
   // chart
   const mx=Math.max(1,...r.byDay.slice(1),...r.allow.slice(1).map(a=>Math.max(0,a)))*1.1;
   let html='',lab='';
@@ -710,6 +727,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!
 $('list').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;const x=exps.find(z=>z.id===id);if(!x)return;exps=exps.filter(z=>z.id!==id);if(!sample)delExp(x);lastDel=x;toast(`Apagado: ${x.n||CM[x.cat]?.n} ${brl(+x.v)}`);render()});
 let tt;function toast(m){$('tmsgx').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 $('undo').onclick=()=>{if(lastDel?.add){const x=lastDel.add;exps=exps.filter(z=>z.id!==x.id);delExp(x);lastDel=null}else if(lastDel?.rd){cfg.rendas.push(lastDel.rd);saveCfg();lastDel=null}else if(lastDel?.fx){cfg.fixos.push(lastDel.fx);saveCfg();lastDel=null}else if(lastDel){exps.push(lastDel);if(!sample)saveExp(lastDel);lastDel=null}$('toast').hidden=true;render()};
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;$('fcat').value=b.dataset.cat;$('q').value='';showTab('gastos',true);renderList()});
 $('q').addEventListener('input',()=>renderList());$('fcat').addEventListener('change',()=>renderList());
 
 render();
