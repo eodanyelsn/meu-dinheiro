@@ -206,7 +206,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
   <p class="sub" id="acct" style="color:var(--mute);margin:0 0 10px"></p>
   <div class="presets" style="margin:0"><button type="button" id="sair">Sair da conta</button></div>
   <h3 class="h3s">Outros ajustes</h3>
-  <div class="presets" style="margin-bottom:0"><button type="button" data-go="fixos">Fixos do começo do mês</button><button type="button" data-go="categorias">Gastos por categoria</button></div>
+  <div class="presets" style="margin-bottom:0"><button type="button" data-go="fixos">Fixos do começo do mês</button><button type="button" data-go="categorias">Dashboard do mês</button></div>
  </div>
 </div>
 
@@ -249,7 +249,12 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 <style>
 .cstack{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--card);gap:2px;margin:4px 0 22px}
 .cstack div{height:100%}
-.crow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px 12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px;color:var(--ink);font-weight:400;cursor:pointer}
+.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 20px}
+.dtiles div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.dtiles span{display:block;font-size:13px;color:var(--mute)}
+.dtiles b{display:block;font-family:Sora;font-weight:400;font-size:clamp(18px,4.5vw,26px);margin-top:4px}
+.crow .pc{color:var(--mute);font-size:14px;margin-left:8px}
+.crow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px 12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px;color:var(--ink);font-weight:400;cursor:pointer}
 .crow:hover{background:#ffffff06}
 .crow>i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #fff5}
 .crow .nm{font-family:Sora;font-size:18px}
@@ -316,15 +321,14 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 </div></section>
 
 <section id="categorias" class="panel"><div class="wrap">
-  <h2 id="ctitle">Para onde foi o dinheiro</h2>
-  <p class="lead" id="clead">Cada gasto que você anota entra na categoria escolhida. Aqui você vê quanto foi para cada uma no mês.</p>
-  <div class="ctop">
-    <div><b class="num" id="ctotal"></b><span id="ctotall">gastos no mês</span></div>
-    <div><b class="num" id="cmaior"></b><span id="cmaiorl">maior categoria</span></div>
+  <h2 id="ctitle">Dashboard</h2>
+  <div class="dtiles">
+    <div><span>Gastei</span><b class="num" id="ctotal"></b></div>
+    <div><span>Ainda livre</span><b class="num" id="clivre"></b></div>
+    <div><span>Média por dia</span><b class="num" id="cmedia"></b></div>
   </div>
   <div class="cstack" id="cstack" role="img" aria-label="Divisão dos gastos do mês por categoria"></div>
   <div id="cats"></div>
-  <p class="sample" style="color:var(--mute);margin-top:14px">Toque numa categoria para ver os gastos dela.</p>
 </div></section>
 
 <style>
@@ -606,20 +610,15 @@ function render(soft){
     const fl=[...r.fx].sort((a,b)=>(+a.dia||99)-(+b.dia||99));
     $('fxlist').innerHTML=fl.length?fl.map(f=>{const p=!!(f.pago&&f.pago[r.key]);return`<div class="fxr ${p?'paid':''}"><input class="cfg" data-f="${esc(f.id)}" data-k="n" value="${esc(f.n)}" aria-label="Nome"><input class="cfg num" data-f="${esc(f.id)}" data-k="v" inputmode="decimal" value="${esc(f.v)}" aria-label="Valor"><input class="cfg num dd" data-f="${esc(f.id)}" data-k="dia" inputmode="numeric" value="${esc(f.dia||'')}" placeholder="dia" aria-label="Dia de vencimento"><span class="tag">${f.rec===false?'só '+MES[vm].slice(0,3):'todo mês'}</span><label class="pg ${p?'on':''}"><input type="checkbox" data-pago="${esc(f.id)}" ${p?'checked':''}>${p?'Pago':'A pagar'}</label><button type="button" data-rm="${esc(f.id)}" aria-label="Remover ${esc(f.n)}">×</button></div>`}).join(''):'<p class="empty">Nada comprometido neste mês.</p>';
   }
-  // cats: quanto foi para cada categoria no mês
-  {const pm=vm?vm-1:11,py=vm?vy:vy-1,pk=py+'-'+pad(pm+1);
-  const prev={};CATS.forEach(c=>prev[c.k]=0);exps.forEach(e=>{if(e.d&&e.d.startsWith(pk)&&prev[e.cat]!==undefined)prev[e.cat]+=+e.v});
-  const cnt={};CATS.forEach(c=>cnt[c.k]=0);r.list.forEach(e=>{if(cnt[e.cat]!==undefined)cnt[e.cat]++});
-  const tot=r.total||0,rows=r.cat.map(c=>({...c,prev:prev[c.k],n2:cnt[c.k]})).sort((a,b)=>b.spent-a.spent),mx=Math.max(1,...rows.map(c=>c.spent));
-  $('ctitle').textContent=`Para onde foi o dinheiro em ${MES[vm]}`;
-  $('ctotal').textContent=brl0(tot);$('ctotall').textContent=`gastos em ${MES[vm]} (${r.list.length} ${r.list.length===1?'gasto':'gastos'})`;
-  $('cmaior').textContent=tot?rows[0].n:'—';$('cmaiorl').textContent=tot?`maior categoria · ${Math.round(rows[0].spent/tot*100)}% do total`:'maior categoria';
+  // dashboard do mês: quanto foi para cada categoria
+  {const tot=r.total||0,rows=r.cat.map(c=>({...c})).sort((a,b)=>b.spent-a.spent),mx=Math.max(1,...rows.map(c=>c.spent));
+  const dias=r.past?r.dim:r.isCur?r.t:0;
+  $('ctitle').textContent=`Dashboard de ${MES[vm]}`;
+  $('ctotal').textContent=brl0(tot);
+  $('clivre').textContent=brl0(r.M-tot);$('clivre').style.color=r.M-tot<0?'var(--bad)':'var(--ok)';
+  $('cmedia').textContent=dias?brl0(tot/dias):'—';
   $('cstack').innerHTML=tot?rows.filter(c=>c.spent>0).map(c=>`<div style="width:${c.spent/tot*100}%;background:${c.c}" title="${c.n}"></div>`).join(''):'';
-  $('cats').innerHTML=rows.map(c=>{const d=c.spent-c.prev,pct=tot?Math.round(c.spent/tot*100):0;
-    const cmp=c.prev?(d===0?'igual ao mês passado':`<span class="${d>0?'up':'dn'}">${d>0?'+':'−'}${brl(Math.abs(d))}</span> vs ${MES[pm]}`):'';
-    return`<button type="button" class="crow" data-cat="${c.k}"><i style="background:${c.c}"></i><span class="nm">${c.n}</span><span class="val num">${brl(c.spent)}</span>
-    <span class="bar"><div style="width:${c.spent/mx*100}%;background:${c.c}"></div></span>
-    <span class="det"><span>${pct}% do total · ${c.n2} ${c.n2===1?'gasto':'gastos'}</span><span>${cmp}</span></span></button>`}).join('');}
+  $('cats').innerHTML=rows.map(c=>`<button type="button" class="crow" data-cat="${c.k}"><i style="background:${c.c}"></i><span class="nm">${c.n}<span class="pc">${tot?Math.round(c.spent/tot*100):0}%</span></span><span class="val num">${brl(c.spent)}</span><span class="bar"><div style="width:${c.spent/mx*100}%;background:${c.c}"></div></span></button>`).join('');}
   // chart
   const mx=Math.max(1,...r.byDay.slice(1),...r.allow.slice(1).map(a=>Math.max(0,a)))*1.1;
   let html='',lab='';
@@ -657,7 +656,7 @@ $('add').addEventListener('submit',e=>{
   if(x.d===ymd(now)){const r=calc(),l=r.allowT-r.spentT,dl=r.dim-r.t;
     lastDel={add:x};toast(l>=0?`Anotado. Ainda dá ${brl(l)} hoje.`:`Anotado. Passou ${brl(-l)} do teto${dl?` — os próximos dias ficam com ${brl((r.M-r.before-r.spentT)/dl)}`:''}.`)}
 });
-const TABS=[['hoje','Hoje','<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.5"/>'],['mes','Mês','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['fixos','Fixos','<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>'],['categorias','Categorias','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],['dias','Dia a dia','<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>'],['gastos','Gastos','<path d="M5 6h14M5 12h14M5 18h9"/>']];
+const TABS=[['hoje','Hoje','<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.5"/>'],['mes','Mês','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['fixos','Fixos','<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>'],['categorias','Dashboard','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],['dias','Dia a dia','<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>'],['gastos','Gastos','<path d="M5 6h14M5 12h14M5 18h9"/>']];
 $('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t[0]}" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join('');
 function showTab(k,push){if(!TABS.some(t=>t[0]===k))k='hoje';TABS.forEach(t=>{$(t[0]).hidden=t[0]!==k;document.querySelector(`[data-tab="${t[0]}"]`).setAttribute('aria-selected',t[0]===k)});document.querySelector('footer').hidden=k==='hoje';if(push&&location.hash!=='#'+k)history.replaceState(null,'','#'+k);scrollTo({top:0})}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab,true)});
