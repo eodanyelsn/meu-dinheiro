@@ -18,14 +18,18 @@ async function secrets() {
 // Mesma conta do app: teto do dia = (livre no mês − gasto até ontem) ÷ dias que faltam
 function calc(cfg: any, gastos: any[], y: number, m: number, t: number) {
   const key = `${y}-${pad(m)}`, dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const of = (arr: any[]) => (arr || []).filter((f) => f.rec !== false || f.mes === key);
+  // contas: se o teto usa só uma conta, conta só o que é dela
+  const contas = Array.isArray(cfg.contas) && cfg.contas.length ? cfg.contas : [{ id: "bradesco" }, { id: "nubank" }];
+  const contaOf = (x: any) => (contas.some((c: any) => c.id === x?.conta) ? x.conta : contas[0].id);
+  const inSc = (x: any) => !cfg.tetoConta || contaOf(x) === cfg.tetoConta;
+  const of = (arr: any[]) => (arr || []).filter((f) => (f.rec !== false || f.mes === key) && inSc(f));
   const renda = of(cfg.rendas).reduce((a, x) => a + (+x.v || 0), 0);
   const fixo = of(cfg.fixos).reduce((a, x) => a + (+x.v || 0), 0);
   const inv = cfg.inv || { v: 0, freq: "mes" };
-  const invM = (+inv.v || 0) * (inv.freq === "dia" ? dim : 1);
+  const invM = inSc(inv) ? (+inv.v || 0) * (inv.freq === "dia" ? dim : 1) : 0;
   const M = renda - fixo - invM;
   const byDay = Array(dim + 1).fill(0);
-  for (const g of gastos) { if (String(g.d).startsWith(key)) { const d = +String(g.d).slice(8, 10); if (d >= 1 && d <= dim) byDay[d] += +g.v; } }
+  for (const g of gastos) { if (String(g.d).startsWith(key) && inSc(g)) { const d = +String(g.d).slice(8, 10); if (d >= 1 && d <= dim) byDay[d] += +g.v; } }
   const allow = Array(dim + 1).fill(0); let acc = 0;
   for (let d = 1; d <= dim; d++) { allow[d] = (M - acc) / (dim - d + 1); acc += byDay[d]; }
   let before = 0; for (let d = 1; d < t; d++) before += byDay[d];
@@ -86,7 +90,7 @@ Deno.serve(async (req) => {
     if (!u?.user) return json({ error: "não autorizado" }, 401);
     const [{ data: c }, { data: g }] = await Promise.all([
       sb.from("fin_config").select("data").eq("user_id", u.user.id).maybeSingle(),
-      sb.from("fin_gastos").select("d,v").eq("user_id", u.user.id),
+      sb.from("fin_gastos").select("d,v,conta").eq("user_id", u.user.id),
     ]);
     const msgs = messages(c?.data || {}, g || [], "test").map((x) => ({ ...x, title: "Teste: " + x.title }));
     return json({ sent: await sendTo(u.user.id, msgs) });
@@ -103,7 +107,7 @@ Deno.serve(async (req) => {
     const h = localNow(cfg.notif?.tz).h;
     const mode = h === (cfg.notif?.manha ?? 9) ? "manha" : h === (cfg.notif?.noite ?? 21) ? "noite" : null;
     if (!mode) continue;
-    const { data: g } = await sb.from("fin_gastos").select("d,v").eq("user_id", id);
+    const { data: g } = await sb.from("fin_gastos").select("d,v,conta").eq("user_id", id);
     total += await sendTo(id as string, messages(cfg, g || [], mode));
   }
   return json({ ok: true, sent: total });
