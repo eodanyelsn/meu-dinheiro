@@ -92,12 +92,13 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
   <div class="wrap">
     <div class="bar1">
       <div class="mnav"><button id="prev" aria-label="Mês anterior">‹</button><b id="mname"></b><button id="next" aria-label="Próximo mês">›</button></div>
-      <span style="display:flex;align-items:center;gap:12px"><span class="sync" id="sync">Salvo neste navegador</span><button class="gear" type="button" data-go="config" aria-label="Configurações"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></button></span>
+      <span style="display:flex;align-items:center;gap:10px"><span class="sync" id="sync">Salvo neste navegador</span><span class="acct" id="acct" role="tablist" aria-label="Conta"></span><button class="gear" type="button" data-go="config" aria-label="Configurações"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></button></span>
     </div>
     <nav class="tabs" id="tabs" aria-label="Seções do app"></nav>
     <div class="hero panel" id="hoje">
       <div class="today">
         <p class="hello" id="hello"></p>
+        <span class="actname" id="actn" hidden></span>
         <div class="avisos" id="avisos" aria-live="polite"></div>
         <div class="hole"><div class="core">
           <small id="tlabel">Hoje você ainda pode gastar</small>
@@ -172,6 +173,11 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 .shead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 .shead h2{font-weight:400;font-size:28px}
 .shead button{background:#ffffff0d;border:1px solid var(--line);width:44px;padding:0;border-radius:50%;font-size:22px;color:var(--ink)}
+.acct{display:inline-flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:999px;background:#ffffff08}
+.acct button{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;background:transparent;color:var(--mute);border:1px solid #ffffff30;font-family:Sora;font-weight:600;font-size:15px}
+.acct button[aria-selected=true]{background:#fff;color:#000;border-color:#fff;box-shadow:0 0 14px #ffffff55}
+.actname{display:inline-block;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+@media(max-width:700px){.sync{display:none}.bar1{flex-wrap:nowrap}.mnav{gap:2px}.mnav button{width:36px;min-height:36px;height:36px;font-size:18px}.mnav b{min-width:0;font-size:16px;white-space:nowrap}.acct button{width:34px;height:34px;min-height:34px}}
 .gear{background:#ffffff0d;border:1px solid var(--line);color:var(--ink);border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-weight:500}
 @media(max-width:700px){.sheet{padding:0}.sbox{margin-top:auto;border-radius:22px 22px 0 0;min-height:85vh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}.gear span{display:none}.gear{width:44px;padding:0;justify-content:center}}
 </style>
@@ -183,7 +189,6 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
   <p class="lead" style="margin-bottom:12px">Cada renda, fixo e gasto fica ligado a uma conta. Ex.: Bradesco para o estágio, Nubank para a mesada.</p>
   <div id="ctlist"></div>
   <form id="ctadd" class="ctadd" autocomplete="off"><input id="ctn" placeholder="Nova conta (ex.: Inter)" aria-label="Nome da nova conta"><button class="btn" type="submit">Adicionar</button></form>
-  <label style="display:block;margin-top:14px"><span class="lbl">O teto diário usa o dinheiro de</span><select id="tconta" class="cfg"></select></label>
   <h3 class="h3s">Quanto você ganha</h3>
   <p class="lead" style="margin-bottom:14px">Tudo que entra no mês: estágio, bolsa, mesada, freela. O que é só deste mês (um freela, um Pix) marque como "Só neste mês".</p>
   <form id="radd" autocomplete="off">
@@ -457,7 +462,7 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const uid8=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-const DEF={nome:'Danyel',contas:[{id:'bradesco',n:'Bradesco'},{id:'nubank',n:'Nubank'}],tetoConta:'',rendas:[{id:'r1',n:'Estágio',v:1800,rec:true}],inv:{v:200,freq:'mes',dia:5,feito:{}},notif:{manha:9,noite:21,tz:'America/Sao_Paulo'},fixos:[{id:'f1',n:'Celular',v:60},{id:'f2',n:'Streaming e apps',v:45},{id:'f3',n:'Treino',v:150}],pct:Object.fromEntries(CATS.map(c=>[c.k,c.p]))};
+const DEF={nome:'Danyel',contas:[{id:'bradesco',n:'Bradesco'},{id:'nubank',n:'Nubank'}],tetoConta:'bradesco',rendas:[{id:'r1',n:'Estágio',v:1800,rec:true}],inv:{v:200,freq:'mes',dia:5,feito:{}},notif:{manha:9,noite:21,tz:'America/Sao_Paulo'},fixos:[{id:'f1',n:'Celular',v:60},{id:'f2',n:'Streaming e apps',v:45},{id:'f3',n:'Treino',v:150}],pct:Object.fromEntries(CATS.map(c=>[c.k,c.p]))};
 let cfg=JSON.parse(JSON.stringify(DEF)), exps=[], sample=false, lastDel=null;
 const now=new Date();
 let vy=now.getFullYear(), vm=now.getMonth();
@@ -588,7 +593,7 @@ $('ntest').onclick=async()=>{
 /* ---------- math ---------- */
 function normContas(c){
   if(!Array.isArray(c.contas)||!c.contas.length)c.contas=[{id:'bradesco',n:'Bradesco'},{id:'nubank',n:'Nubank'}];else c.contas=c.contas.map(x=>({...x}));
-  if(c.tetoConta&&!c.contas.some(x=>x.id===c.tetoConta))c.tetoConta='';
+  if(!c.contas.some(x=>x.id===c.tetoConta))c.tetoConta=c.contas[0].id;
   return c}
 function contaOf(x){const id=x&&x.conta;return cfg.contas.some(c=>c.id===id)?id:cfg.contas[0]?.id}
 function contaNome(id){return cfg.contas.find(c=>c.id===id)?.n||''}
@@ -596,7 +601,7 @@ function inScope(x){return !cfg.tetoConta||contaOf(x)===cfg.tetoConta}
 function calc(){
   const dim=new Date(vy,vm+1,0).getDate();
   const key=vy+'-'+pad(vm+1);
-  const all=exps.filter(e=>e.d&&e.d.startsWith(key)),list=all.filter(inScope);
+  const list=exps.filter(e=>e.d&&e.d.startsWith(key)&&inScope(e)),all=list;
   const fx=fxOf(key).filter(inScope);const fixo=fx.reduce((a,f)=>a+(+f.v||0),0);
   const rd=rendasOf(key).filter(inScope),renda=rd.reduce((a,x)=>a+(+x.v||0),0);const invM=inScope(cfg.inv)?(+cfg.inv?.v||0)*(cfg.inv?.freq==='dia'?dim:1):0;const M=renda-fixo-invM;
   const isCur=vy===now.getFullYear()&&vm===now.getMonth();
@@ -729,7 +734,6 @@ let st;
 function cfgChange(t){
   if(t.dataset.r){const x=cfg.rendas.find(z=>z.id===t.dataset.r);if(x)x[t.dataset.k]=t.dataset.k==='v'?pnum(t.value):t.dataset.k==='dia'?(Math.min(31,parseInt(t.value)||0)||''):t.value}
   else if(t.id==='unome')cfg.nome=t.value;
-  else if(t.id==='tconta')cfg.tetoConta=t.value;
   else if(t.id==='iconta')cfg.inv.conta=t.value;
   else if(t.dataset.ct){const c=cfg.contas.find(z=>z.id===t.dataset.ct);if(c)c.n=t.value}
   else if(t.id==='nm')cfg.notif.manha=+t.value;
@@ -747,7 +751,7 @@ let dis={};try{dis=JSON.parse(localStorage.getItem('fin-avisos')||'{}')}catch{}
 function renderAvisos(r){
   const out=[];if(!r.isCur){$('avisos').innerHTML='';return}
   const today=ymd(now),dl=r.dim-r.t;
-  const iv=+cfg.inv.v||0;
+  const iv=inScope(cfg.inv)?(+cfg.inv.v||0):0;
   if(iv>0){const daily=cfg.inv.freq==='dia',k=daily?today:r.key,due=daily||r.t>=(+cfg.inv.dia||1);
     if(due&&!cfg.inv.feito[k])out.push({c:'',k:'inv',t:daily?`Já investiu hoje seus ${brl(iv)}?`:`Dia ${+cfg.inv.dia||1} é dia de investir ${brl(iv)}. Já investiu?`,p:'Toque em "Já investi" quando fizer a aplicação.',go:'inv'});
     else if(due&&cfg.inv.feito[k]&&(daily||r.t===(+cfg.inv.dia||1)))out.push({c:'ok',k:'invok'+k,t:`Investimento feito: ${brl(iv)}`,p:daily?'Amanhã tem de novo.':'Próximo no mês que vem.'})}
@@ -764,23 +768,25 @@ $('avisos').addEventListener('click',e=>{
   const d=e.target.dataset.dis;if(d){dis[d]=1;try{localStorage.setItem('fin-avisos',JSON.stringify(dis))}catch{}render()}});
 function ctOpts(sel){return cfg.contas.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.n||'Sem nome')}</option>`).join('')}
 function renderContas(r){
-  const multi=cfg.contas.length>1,def=cfg.contas.some(c=>c.id===cfg.ultConta)?cfg.ultConta:cfg.contas[0]?.id,cur=document.querySelector('[name=conta]:checked')?.value||def;
+  const multi=cfg.contas.length>1,def=cfg.tetoConta||cfg.contas[0]?.id,cur=(lastAct===cfg.tetoConta&&document.querySelector('[name=conta]:checked')?.value)||def;lastAct=cfg.tetoConta;
+  $('acct').innerHTML=cfg.contas.map(c=>`<button type="button" role="tab" data-acct="${esc(c.id)}" aria-selected="${c.id===cfg.tetoConta}" title="${esc(c.n)}" aria-label="Ver conta ${esc(c.n)}">${esc((c.n||'?').trim().charAt(0).toUpperCase())}</button>`).join('');
+  $('acct').hidden=!multi;
   $('acontas').innerHTML=cfg.contas.map(c=>`<label><input type="radio" name="conta" id="conta-${esc(c.id)}" value="${esc(c.id)}" ${c.id===cur?'checked':''}><span>${esc(c.n||'Sem nome')}</span></label>`).join('');
   $('acontas').hidden=$('acontal').hidden=!multi;
-  for(const id of ['rconta','fconta','impconta']){const el=$(id),v=el.value||def;el.innerHTML=ctOpts(v)}
+  for(const id of ['rconta','fconta']){const el=$(id),v=el.value||def;el.innerHTML=ctOpts(v)}$('impconta').innerHTML=ctOpts(def);
   $('impctl').hidden=!multi;
-  const fk=$('fct').value;$('fct').innerHTML='<option value="">Todas as contas</option>'+cfg.contas.map(c=>`<option value="${esc(c.id)}" ${c.id===fk?'selected':''}>${esc(c.n||'Sem nome')}</option>`).join('');$('fct').hidden=!multi;
+  const fk=$('fct').value;$('fct').innerHTML='<option value="">Todas as contas</option>'+cfg.contas.map(c=>`<option value="${esc(c.id)}" ${c.id===fk?'selected':''}>${esc(c.n||'Sem nome')}</option>`).join('');$('fct').hidden=true;
   if(!document.activeElement?.closest?.('#config')||!document.activeElement.classList.contains('cfg')){
     $('ctlist').innerHTML=cfg.contas.map(c=>`<div class="ctrow"><input class="cfg" data-ct="${esc(c.id)}" value="${esc(c.n)}" aria-label="Nome da conta"><button type="button" data-rmct="${esc(c.id)}" aria-label="Remover ${esc(c.n)}" ${multi?'':'disabled'}>×</button></div>`).join('');
-    $('tconta').innerHTML='<option value="">Todas as contas</option>'+ctOpts(cfg.tetoConta);if(!cfg.tetoConta)$('tconta').value='';
+
     $('iconta').innerHTML=ctOpts(contaOf(cfg.inv));}
   const sc=cfg.tetoConta?contaNome(cfg.tetoConta):'';
-  $('capt').textContent=sc?'teto de hoje · '+sc:'horizonte de hoje';
+  $('capt').textContent='horizonte de hoje';$('actn').textContent=multi&&sc?'Conta '+sc:'';$('actn').hidden=!(multi&&sc);
   // cartões por conta (aba Mês)
   $('ctcards').innerHTML=cfg.contas.map(c=>{const is=x=>contaOf(x)===c.id;
     const ent=rendasOf(r.key).filter(is).reduce((a,x)=>a+(+x.v||0),0),fx=fxOf(r.key).filter(is).reduce((a,x)=>a+(+x.v||0),0);
     const iv=is(cfg.inv)?(+cfg.inv.v||0)*(cfg.inv.freq==='dia'?r.dim:1):0,gs=r.all.filter(is).reduce((a,e)=>a+(+e.v),0),sob=ent-fx-iv-gs;
-    return`<div class="ctc"><h4>${esc(c.n||'Sem nome')}${cfg.tetoConta===c.id?'<small>teto diário</small>':''}</h4>
+    return`<div class="ctc"><h4>${esc(c.n||'Sem nome')}${cfg.tetoConta===c.id?'<small>vendo agora</small>':''}</h4>
       <p>Entra<b class="num">${brl(ent)}</b></p><p>Fixos<b class="num">−${brl(fx)}</b></p>${iv?`<p>Investimento<b class="num">−${brl(iv)}</b></p>`:''}<p>Gastos<b class="num">−${brl(gs)}</b></p>
       <p class="sob">Sobra<b class="num" style="color:${sob<0?'var(--bad)':'var(--ok)'}">${brl(sob)}</b></p></div>`}).join('');
 }
@@ -789,7 +795,8 @@ $('ctlist').addEventListener('click',e=>{const id=e.target.dataset.rmct;if(!id||
   if(!confirmRm){confirmRm=id;toast(`Toque no × de novo para remover "${c.n}". O que estava nela passa para ${to.n}.`);setTimeout(()=>confirmRm=null,5000);return}
   confirmRm=null;cfg.contas=cfg.contas.filter(z=>z.id!==id);[...cfg.rendas,...cfg.fixos].forEach(x=>{if(x.conta===id)x.conta=to.id});if(cfg.inv.conta===id)cfg.inv.conta=to.id;if(cfg.tetoConta===id)cfg.tetoConta='';
   exps.filter(x=>x.conta===id).forEach(x=>{x.conta=to.id;saveExp(x)});saveCfg();render()});
-let confirmRm=null;
+let confirmRm=null,lastAct=null;
+$('acct').addEventListener('click',e=>{const b=e.target.closest('[data-acct]');if(!b||b.dataset.acct===cfg.tetoConta)return;cfg.tetoConta=b.dataset.acct;saveCfg();render()});
 function fxOf(key){return cfg.fixos.filter(f=>f.rec!==false||f.mes===key)}
 function rendasOf(key){return (cfg.rendas||[]).filter(f=>f.rec!==false||f.mes===key)}
 const RPRE=['Estágio','Salário','Bolsa','Mesada','Freela','Vendas','Pix recebido'];
