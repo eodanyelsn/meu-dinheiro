@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,8 @@
 /* Tema espaço: preto de buraco negro, disco de acreção laranja-ouro, gelo para o que está dentro do teto */
 :root,:root[data-theme]{color-scheme:dark;--bg:#030305;--ink:#eef0f6;--mute:#8b90a3;--sky:transparent;--skyink:#eef0f6;--acc:#ffffff;--ice:#bdbdbd;--ok:#00e676;--bad:#ff2d2d;--line:#1c1d26;--card:#0b0b11;--field:#0e0f16}
 *{box-sizing:border-box;min-width:0}
-html{overflow-x:hidden}
+html{overflow-x:hidden;touch-action:manipulation}
+body,button,a,label,input,select,textarea,[role=button]{touch-action:manipulation}
 body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,#0000) ,radial-gradient(1px 1px at 72% 9%,#fff6 50%,#0000),radial-gradient(1.5px 1.5px at 38% 64%,#fff5 50%,#0000),radial-gradient(1px 1px at 88% 52%,#fff7 50%,#0000),radial-gradient(1px 1px at 22% 88%,#fff4 50%,#0000),radial-gradient(1px 1px at 58% 33%,#fff5 50%,#0000);background-size:420px 420px,530px 530px,610px 610px,470px 470px,390px 390px,560px 560px}
 h1,h2,h3,.big{font-family:Sora,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em}
 section h2{font-weight:400}
@@ -420,7 +421,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 .irow input{width:20px;height:20px;min-height:0;accent-color:#00e676}
 .irow .in small{display:block;color:var(--mute);font-size:12px}
 .irow .id{color:var(--mute);font-size:14px}
-.irow select{grid-column:3/5;min-height:38px;padding:6px 10px;font-size:15px}
+.irow select{grid-column:3/5;min-height:38px;padding:6px 10px;font-size:16px}
 #impsum{color:var(--ink);font-size:16px;margin:0 0 10px}
 #toast button{background:#fff;color:#000;border-radius:999px}
 footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
