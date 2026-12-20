@@ -178,15 +178,15 @@ button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer
 .acctf{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 84px);right:max(16px,calc((100vw - 1240px)/2 + 32px));display:flex;flex-direction:column;align-items:flex-end;gap:10px;animation:flutua 4.5s ease-in-out infinite}
 @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .acctf[hidden]{display:none}
-.cav{width:46px;height:46px;border-radius:50%;background:#101016 center/cover no-repeat;border:1px solid #ffffff45;color:#fff;font:600 17px/1 Sora,system-ui;display:grid;place-items:center;padding:0;flex:none;box-shadow:0 8px 22px #000,0 0 18px #ffffff22}
-.stk{position:relative;width:64px;height:52px;background:transparent;border:0;padding:0;cursor:pointer}
+.cav{width:34px;height:34px;border-radius:50%;background:#101016 center/cover no-repeat;border:1px solid #ffffff45;color:#fff;font:600 13px/1 Sora,system-ui;display:grid;place-items:center;padding:0;flex:none;box-shadow:0 8px 22px #000,0 0 18px #ffffff22}
+.stk{position:relative;width:50px;height:40px;background:transparent;border:0;padding:0;cursor:pointer}
 .stk .cav{position:absolute;top:3px}
-.stk .cav.back{right:22px;transform:scale(.84);opacity:.8;filter:brightness(.8)}
+.stk .cav.back{right:16px;transform:scale(.84);opacity:.8;filter:brightness(.8)}
 .stk .cav.front{right:0;box-shadow:0 8px 22px #000,0 0 22px #ffffff40}
 .acctf.open .stk{display:none}
 .amenu{display:none;flex-direction:column;align-items:flex-end;gap:8px}
 .acctf.open .amenu{display:flex}
-.amenu button{display:flex;align-items:center;gap:10px;background:#0b0b11ee;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;color:var(--ink);font:500 15px Inter,system-ui;min-height:54px;backdrop-filter:blur(8px)}
+.amenu button{display:flex;align-items:center;gap:10px;background:#0b0b11ee;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;color:var(--ink);font:500 15px Inter,system-ui;min-height:42px;font-size:14px;backdrop-filter:blur(8px)}
 .amenu button[aria-selected=true]{border-color:#fff;box-shadow:0 0 18px #ffffff30}
 .amenu button[aria-selected=true] .cav{border-color:#fff}
 .ctrow .cav{width:44px;height:44px;cursor:pointer;box-shadow:none}
