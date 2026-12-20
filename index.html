@@ -796,7 +796,7 @@ async function parsePDF(buf,yy){const lib=await loadPdfJs();const doc=await lib.
   return out}
 async function readStatement(file){const yy=String(vy);const name=file.name.toLowerCase();
   if(name.endsWith('.pdf')||file.type==='application/pdf')return parsePDF(await file.arrayBuffer(),yy);
-  let t=await file.text();if(/�/.test(t))t=new TextDecoder('windows-1252').decode(await file.arrayBuffer());
+  let t=await file.text();if(/\uFFFD/.test(t))t=new TextDecoder('windows-1252').decode(await file.arrayBuffer());
   return /<OFX>|<STMTTRN>/i.test(t)?parseOFX(t):parseCSV(t,yy)}
 let impRows=[];
 async function importar(file){
